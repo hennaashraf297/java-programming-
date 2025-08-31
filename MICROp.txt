@@ -1,0 +1,408 @@
+1. Add two numbers and store the sum in register A
+; Program: Add two numbers and store sum in A
+MVI A, 25H      ; Load 25H into accumulator
+MVI B, 15H      ; Load 15H into register B
+ADD B           ; A = A + B
+; Now A contains the sum (3AH)
+HLT
+
+
+
+2. Subtract one register from another and store result in accumulator
+; Program: Subtract C from A and store result in A
+MVI A, 40H      ; Load 40H into accumulator
+MVI C, 15H      ; Load 15H into register C
+SUB C           ; A = A - C
+; Result stored in A (2BH)
+HLT
+
+
+3. Increment and decrement the value in register D
+MVI D, 10H      ; Load 10H into D
+INR D           ; Increment D → D = 11H
+DCR D           ; Decrement D → D = 10H
+HLT
+
+
+4. Swap the content of two registers, B and C
+MVI B, 22H
+MVI C, 33H
+MOV D, B        ; Store B in temp register D
+MOV B, C        ; Move C → B
+MOV C, D        ; Move old B (in D) → C
+HLT
+
+
+5. Exchange the content of two memory locations (8500H and 8501H)
+LDA 8500H       ; Load content of 8500H into A
+MOV B, A        ; Store it in B
+LDA 8501H       ; Load content of 8501H into A
+STA 8500H       ; Store content of 8501H into 8500H
+MOV A, B        ; Retrieve old 8500H value
+STA 8501H       ; Store it into 8501H
+HLT
+
+
+6. Store the sum of first n natural numbers in memory
+MVI C, 05H      ; n = 5
+MVI B, 00H      ; Sum = 0, store in B
+MVI A, 01H      ; Counter = 1
+
+LOOP: ADD B     ; A = A + B
+MOV B, A        ; Store result in B
+INR A           ; Next number
+DCR C           ; Decrease counter
+JNZ LOOP
+
+MOV A, B
+STA 8500H       ; Store sum in 8500H
+HLT
+
+
+7. Print numbers from n down to 1 (decrementing loop)
+MVI C, 05H      ; n = 5
+
+LOOP: MOV A, C  ; Copy C into A (for display purpose)
+; (Here you would call OUT instruction to display A)
+DCR C           ; Decrement counter
+JNZ LOOP
+HLT
+
+
+
+
+8.Add first n natural numbers and store result in memory
+MVI C, 05H      ; n = 5
+MVI B, 00H      ; Sum register
+MVI A, 01H      ; Start from 1
+
+LOOP: ADD B
+MOV B, A
+INR A
+DCR C
+JNZ LOOP
+
+MOV A, B
+STA 8501H       ; Store result in 8501H
+HLT
+
+
+
+9.Count even numbers between 1 and n
+MVI C, 0AH      ; n = 10
+MVI D, 00H      ; Count = 0
+MVI A, 01H      ; Start from 1
+
+LOOP: MOV B, A
+ANI 01H         ; Check LSB (if 0 → even)
+JNZ NOT_EVEN
+INR D           ; Count++ if even
+
+NOT_EVEN: INR A
+DCR C
+JNZ LOOP
+
+MOV A, D
+STA 8502H       ; Store count at 8502H
+HLT
+
+
+Q10.Simple Delay Loop using Nested Loops
+MVI B, 0AH      ; Outer loop count = 10 (you can increase for longer delay)
+
+OUTER: MVI C, 0AH   ; Inner loop count = 10
+INNER: DCR C        ; Decrement inner counter
+JNZ INNER           ; Repeat until C = 0
+
+DCR B               ; Decrement outer counter
+JNZ OUTER           ; Repeat outer loop
+
+HLT
+
+
+Q11. Addition & Subtraction of Two 8-bit Numbers
+; Load first number in A
+MVI A, 25H       ; First number = 25H
+MVI B, 15H       ; Second number = 15H
+
+; ---------- Addition ----------
+ADD B            ; A = A + B
+STA 8500H        ; Store result at 8500H
+
+; ---------- Subtraction ----------
+MVI A, 25H       ; Reload A with first number
+SUB B            ; A = A - B
+STA 8501H        ; Store result at 8501H
+
+HLT
+
+
+Q12.8085 Assembly Program (Multiply C and D) two 8 bit nos
+; Program: Multiply two 8-bit numbers in C and D
+; Result stored at 8502H
+
+MVI C, 04H        ; Load first number (example: 04H)
+MVI D, 05H        ; Load second number (example: 05H)
+MVI A, 00H        ; Clear accumulator (for sum/result)
+
+LOOP: ADD C        ; A = A + C
+DCR D              ; Decrement multiplier
+JNZ LOOP           ; Repeat until D = 0
+
+STA 8502H          ; Store result in memory 8502H
+HLT
+
+
+
+1. Count Even and Odd Numbers in an Array
+LXI H, 8500H     ; HL → points to array start
+MVI C, 05H       ; Counter = size of array
+MVI D, 00H       ; Even count = 0
+MVI E, 00H       ; Odd count = 0
+
+LOOP: MOV A, M   ; Get array element into A
+ANI 01H          ; Mask LSB
+JNZ ODD          ; If LSB=1 → odd
+INR D            ; Else even → increment D
+JMP NEXT
+
+ODD: INR E       ; Odd count++
+
+NEXT: INX H      ; Next element
+DCR C
+JNZ LOOP
+
+MOV A, D
+STA 8600H        ; Store even count
+MOV A, E
+STA 8601H        ; Store odd count
+HLT
+
+
+
+2. Factorial of a Number (≤ 8)
+LDA 8500H        ; Load n
+MOV C, A         ; Counter = n
+MVI B, 01H       ; Result = 1
+
+FACT: MOV A, B
+MUL: ADD B       ; B = B + B (simulate multiplication)
+DCR C
+JNZ FACT
+
+MOV A, B
+STA 8501H        ; Store factorial
+HLT
+
+
+
+
+3. One’s and Two’s Complement of a Number
+LDA 8500H
+CMA             ; One’s complement
+STA 8501H
+
+INR A           ; Two’s complement = One’s + 1
+STA 8502H
+HLT
+
+
+
+4. Add Two 16-bit Numbers
+LXI H, 2050H    ; HL points to first number (low byte first)
+MOV E, M        ; Load LSB of 1st number into E
+INX H
+MOV D, M        ; Load MSB of 1st number into D
+
+INX H
+MOV L, M        ; Load LSB of 2nd number into L
+INX H
+MOV H, M        ; Load MSB of 2nd number into H
+
+DAD D           ; HL = HL + DE (16-bit addition)
+
+SHLD 2060H      ; Store result at 2060H (low byte first)
+
+MVI A, 00H      ; Assume no carry
+JNC SKIP        ; If no carry, skip
+MVI A, 01H      ; If carry, set A = 01H
+SKIP: STA 2062H ; Store carry separately at 2062H
+
+HLT
+
+
+
+
+5. Reverse an Array
+LXI H, 8500H    ; Source array
+LXI D, 8604H    ; Destination (end of array)
+MVI C, 05H      ; Count = 5
+
+LOOP: MOV A, M
+STAX D
+DCX D
+INX H
+DCR C
+JNZ LOOP
+HLT
+
+5.1.. Reverse an Array
+; Store array in memory
+MVI A, 03H
+STA 2050H
+MVI A, 05H
+STA 2051H
+MVI A, 07H
+STA 2052H
+MVI A, 01H
+STA 2053H
+MVI A, 02H
+STA 2054H
+
+; HL → start of original array
+LXI H, 2050H   
+
+; DE → start of reversed array storage
+LXI D, 2074H   
+
+; C → counter = 05 (array length)
+MVI C, 05H     
+
+LOOP: MOV A, M     ; Get element from original array
+      STAX D       ; Store it at DE (reversed array location)
+      INX H        ; Move to next element in original
+      DCX D        ; Move backward in reversed storage
+      DCR C        ; Decrement counter
+      JNZ LOOP     ; Repeat until all numbers stored
+
+HLT
+
+
+
+
+
+
+
+
+6. Find Smallest Number in Array
+LXI H, 8500H
+MVI C, 05H
+MOV A, M        ; Assume first element is smallest
+INX H
+DCR C
+
+LOOP: CMP M     ; Compare with next element
+JC SKIP         ; If smaller already, skip
+MOV A, M        ; Else update A
+SKIP: INX H
+DCR C
+JNZ LOOP
+
+STA 8600H       ; Store smallest
+HLT
+
+
+
+7. Find Largest Number in Array
+LXI H, 8500H
+MVI C, 05H
+MOV A, M        ; Assume first element is largest
+INX H
+DCR C
+
+LOOP: CMP M     ; Compare with next element
+JC UPDATE       ; If M > A, update
+JMP NEXT
+
+UPDATE: MOV A, M
+
+NEXT: INX H
+DCR C
+JNZ LOOP
+
+STA 8600H       ; Store largest
+HLT
+
+
+
+
+8. Add an Array of Numbers
+LXI H, 8500H
+MVI C, 05H
+MVI A, 00H      ; Sum = 0
+
+LOOP: ADD M     ; A = A + [HL]
+INX H
+DCR C
+JNZ LOOP
+
+STA 8600H       ; Store sum
+HLT
+
+
+
+
+8.1..add an array of 5 numbers stored from 2050H to 2054H.
+MVI A, 03H
+STA 2050H
+MVI A, 05H
+STA 2051H
+MVI A, 07H
+STA 2052H
+MVI A, 01H
+STA 2053H
+MVI A, 02H
+STA 2054H
+
+LXI H, 2050H   ; HL points to start of array
+MVI C, 05H     ; Counter = 5 numbers
+MVI D, 00H     ; D will hold the sum
+
+LOOP: MOV A, M ; Load number from memory into A
+ADD D          ; Add with current sum
+MOV D, A       ; Store new sum in D
+INX H          ; Move to next element
+DCR C          ; Decrease counter
+JNZ LOOP       ; Repeat until counter = 0
+HLT
+
+
+
+
+
+9. Check if a number is Positive, Negative or Zero
+; Program: Check if number is positive, negative or zero
+
+LDA 8500H        ; Load number into A
+CPI 00H          ; Compare with zero
+JZ ZERO          ; If zero, jump to ZERO
+JP POSITIVE      ; If positive, jump to POSITIVE
+JM NEGATIVE      ; If negative, jump to NEGATIVE
+
+ZERO:  MVI A, 00H
+       STA 8600H
+       HLT
+
+POSITIVE: MVI A, 01H
+          STA 8600H
+          HLT
+
+NEGATIVE: MVI A, 0FFH
+          STA 8600H
+          HLT
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
